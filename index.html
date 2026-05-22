@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعدي الشخصي</title>
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مساعدي">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #30363d;
+    --accent: #f0a500;
+    --accent2: #e05c00;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(240,165,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,165,0,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px 80px;
+  }
+
+  /* Header */
+  header {
+    padding: 20px 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+    font-weight: 300;
+  }
+
+  .date-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 8px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tab:hover { color: var(--text); background: var(--surface2); }
+  .tab:active { opacity: 0.7; }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000;
+  }
+
+  /* Section */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Input styles */
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 500px) {
+    .input-row { grid-template-columns: 1fr; }
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000;
+  }
+
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    background: transparent;
+    border: none;
+    color: var(--red);
+    padding: 4px 8px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Tasks */
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .task-item:hover { border-color: var(--accent); }
+  .task-item.done { opacity: 0.5; }
+  .task-item.done .task-text { text-decoration: line-through; }
+
+  .task-check {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    flex-shrink: 0;
+    cursor: pointer;
+    margin-top: 2px;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  .task-check.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+  }
+
+  .task-text { flex: 1; font-size: 14px; line-height: 1.5; }
+  .task-meta { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+  .priority-badge {
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .p-high { background: rgba(248,81,73,0.15); color: var(--red); }
+  .p-medium { background: rgba(240,165,0,0.15); color: var(--accent); }
+  .p-low { background: rgba(63,185,80,0.15); color: var(--green); }
+
+  /* Notes */
+  .note-item {
+    padding: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-right: 3px solid var(--accent);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .note-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .note-body { font-size: 13px; color: var(--text2); line-height: 1.7; white-space: pre-wrap; }
+  .note-date { font-size: 11px; color: var(--text2); margin-top: 8px; }
+  .note-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: rgba(88,166,255,0.1);
+    color: var(--blue);
+    border-radius: 20px;
+    font-size: 11px;
+    margin-left: 6px;
+  }
+
+  /* PDF Files */
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .file-icon {
+    width: 38px; height: 38px;
+    background: rgba(248,81,73,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .file-info { flex: 1; }
+  .file-name { font-size: 14px; font-weight: 600; }
+  .file-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .priority-select {
+    width: auto;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* Progress */
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* Ask AI */
+  .ai-chat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .chat-messages {
+    height: calc(100vh - 380px);
+    min-height: 300px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .msg-user {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000;
+    align-self: flex-end;
+    border-bottom-left-radius: 4px;
+    font-weight: 600;
+  }
+
+  .msg-ai {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-right-radius: 4px;
+    color: var(--text);
+  }
+
+  .msg-ai .msg-label {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .chat-input-area {
+    border-top: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .chat-input-area input {
+    flex: 1;
+    margin: 0;
+  }
+
+  .loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .loading-dots span {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: bounce 0.8s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* Bottom nav (mobile + iPad) */
+  .bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 8px 0;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+
+  .bottom-nav-inner {
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 16px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: 'Cairo', sans-serif;
+    font-size: 11px;
+    cursor: pointer;
+    transition: color 0.2s;
+    border-radius: 8px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .nav-btn:active { opacity: 0.6; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn .nav-icon { font-size: 22px; }
+
+  /* Show bottom nav on mobile AND iPad, hide tabs */
+  @media (max-width: 900px) {
+    .tabs { display: none; }
+    .bottom-nav { display: block; }
+    body { padding-bottom: 80px; }
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 32px;
+    color: var(--text2);
+    font-size: 14px;
+  }
+
+  .empty .empty-icon { font-size: 40px; margin-bottom: 8px; }
+
+  label { font-size: 13px; color: var(--text2); margin-bottom: 5px; display: block; }
+  .mb-10 { margin-bottom: 10px; }
+  .flex-end { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .gap-8 { gap: 8px; }
+</style>
+</head>
+<body>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      <div>
+        <div class="logo-text">مساعدي الشخصي</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:4px 8px;">
+        <button onclick="changeFontSize(-1)" style="background:none;border:none;color:var(--text2);font-size:16px;cursor:pointer;padding:0 4px;line-height:1;" title="تصغير">A-</button>
+        <span id="fontSizeLabel" style="font-size:12px;color:var(--text2);min-width:28px;text-align:center;">100%</span>
+        <button onclick="changeFontSize(1)" style="background:none;border:none;color:var(--text);font-size:18px;cursor:pointer;padding:0 4px;line-height:1;" title="تكبير">A+</button>
+      </div>
+      <div class="date-badge" id="dateBadge"></div>
+    </div>
+  </header>
+
+  <!-- Tabs (desktop) -->
+  <div class="tabs" id="mainTabs">
+    <button class="tab active" data-tab="dashboard">🏠 الرئيسية</button>
+    <button class="tab" data-tab="tasks">✅ مهامي</button>
+    <button class="tab" data-tab="notes">📝 نوتاتي</button>
+    <button class="tab" data-tab="files">📁 ملفاتي</button>
+  </div>
+
+  <!-- ======= DASHBOARD ======= -->
+  <div class="section active" id="section-dashboard">
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-num" id="stat-tasks">0</span>
+        <div class="stat-label">مهام اليوم</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-notes">0</span>
+        <div class="stat-label">النوتات</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-files">0</span>
+        <div class="stat-label">الملفات</div>
+      </div>
+    </div>
+
+    <!-- Today's tasks preview -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚡ مهام اليوم</div>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px;" onclick="switchTab('tasks')">عرض الكل ←</button>
+      </div>
+      <div id="todayTasksList" onclick="switchTab('tasks')"></div>
+    </div>
+
+    <!-- Notes preview -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📝 آخر النوتات</div>
+        <button class="btn btn-ghost" style="font-size:12px;padding:6px 12px;" onclick="switchTab('notes')">عرض الكل ←</button>
+      </div>
+      <div id="recentNotesList" onclick="switchTab('notes')"></div>
+    </div>
+
+    <!-- Quick note -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📝 ملاحظة سريعة</div>
+      </div>
+      <div class="mb-10">
+        <input type="text" id="quickNoteTitle" placeholder="عنوان الملاحظة...">
+      </div>
+      <textarea id="quickNoteText" placeholder="اكتب ملاحظتك هنا..." style="min-height:60px;"></textarea>
+      <div class="flex-end">
+        <button class="btn btn-primary" onclick="quickSaveNote()">💾 حفظ</button>
+      </div>
+    </div>
+
+    <!-- Hobby/health reminder -->
+    <div class="card" style="border-color: rgba(63,185,80,0.3);">
+      <div class="card-title" style="margin-bottom:12px;">🌿 صحتك وهوايتك</div>
+      <div id="hobbySection">
+        <div id="hobbySaved" style="display:none;"></div>
+        <div id="hobbyForm">
+          <input type="text" id="hobbyInput" placeholder="مثال: رياضة - 7 مساء، قراءة - 9 مساء..." class="mb-10">
+          <button class="btn btn-ghost" onclick="saveHobby()" style="font-size:13px;">حفظ روتيني اليومي</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======= TASKS ======= -->
+  <div class="section" id="section-tasks">
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">➕ إضافة مهمة جديدة</div>
+
+      <div class="mb-10">
+        <label>المهمة</label>
+        <input type="text" id="taskText" placeholder="مثال: فحص المحول 132 كيلوفولت...">
+      </div>
+
+      <div class="input-row">
+        <div>
+          <label>الأولوية</label>
+          <select id="taskPriority">
+            <option value="high">🔴 عالية</option>
+            <option value="medium" selected>🟡 متوسطة</option>
+            <option value="low">🟢 منخفضة</option>
+          </select>
+        </div>
+        <div>
+          <label>الوقت (اختياري)</label>
+          <input type="time" id="taskTime">
+        </div>
+      </div>
+
+      <div class="mb-10">
+        <label>📅 التاريخ (اتركه فارغ = اليوم)</label>
+        <input type="date" id="taskDate">
+      </div>
+
+      <div class="mb-10">
+        <label>الفئة</label>
+        <select id="taskCat">
+          <option value="work">⚡ شغل</option>
+          <option value="personal">👤 شخصي</option>
+          <option value="health">🌿 صحة/هواية</option>
+          <option value="other">📌 أخرى</option>
+        </select>
+      </div>
+
+      <div class="flex-end">
+        <button class="btn btn-primary" onclick="addTask()">➕ أضف المهمة</button>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div style="display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;">
+      <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="filterTasks('all')">الكل</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="filterTasks('work')">⚡ شغل</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="filterTasks('high')">🔴 عالية</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="filterTasks('pending')">⏳ معلقة</button>
+    </div>
+
+    <div id="tasksList"></div>
+  </div>
+
+  <!-- ======= NOTES ======= -->
+  <div class="section" id="section-notes">
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">📝 نوتة جديدة</div>
+
+      <div class="mb-10">
+        <label>العنوان</label>
+        <input type="text" id="noteTitle" placeholder="عنوان الملاحظة...">
+      </div>
+
+      <div class="mb-10">
+        <label>المحتوى</label>
+        <textarea id="noteBody" placeholder="اكتب ملاحظتك، أرقام، معلومات تقنية..." style="min-height:120px;"></textarea>
+      </div>
+
+      <div class="input-row">
+        <div>
+          <label>الوسم / الفئة</label>
+          <input type="text" id="noteTag" placeholder="مثال: كهرباء، اجتماع، فني...">
+        </div>
+        <div>
+          <label>الأولوية</label>
+          <select id="notePriority">
+            <option value="high">🔴 مهمة</option>
+            <option value="medium" selected>🟡 عادية</option>
+            <option value="low">🟢 معلومة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex-end">
+        <button class="btn btn-primary" onclick="addNote()">💾 حفظ النوتة</button>
+      </div>
+    </div>
+
+    <!-- Search notes -->
+    <div class="mb-10">
+      <input type="text" id="noteSearch" placeholder="🔍 ابحث في نوتاتك..." oninput="renderNotes()">
+    </div>
+
+    <div id="notesList"></div>
+  </div>
+
+  <!-- ======= FILES ======= -->
+  <div class="section" id="section-files">
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:14px;">📁 إضافة ملف / مرجع</div>
+
+      <!-- Upload from device -->
+      <div class="mb-10" style="border:2px dashed var(--border); border-radius:10px; padding:16px; text-align:center; cursor:pointer; transition:border-color 0.2s;" id="dropZone" onclick="document.getElementById('fileUploadInput').click()">
+        <div style="font-size:28px; margin-bottom:6px;">📂</div>
+        <div style="font-size:14px; font-weight:600; color:var(--text);">اضغط لرفع ملف من جهازك</div>
+        <div style="font-size:12px; color:var(--text2); margin-top:4px;">PDF, Word, Excel, أو أي ملف</div>
+        <input type="file" id="fileUploadInput" style="display:none;" accept="*/*" onchange="handleFileUpload(event)">
+      </div>
+
+      <div style="text-align:center; color:var(--text2); font-size:12px; margin-bottom:10px;">— أو أضف يدوياً —</div>
+
+      <div class="mb-10">
+        <label>اسم الملف أو المرجع</label>
+        <input type="text" id="fileName" placeholder="مثال: تقرير الصيانة Q1 2026.pdf">
+      </div>
+
+      <div class="mb-10">
+        <label>الوصف</label>
+        <input type="text" id="fileDesc" placeholder="وصف مختصر للملف...">
+      </div>
+
+      <div class="input-row">
+        <div>
+          <label>النوع</label>
+          <select id="fileType">
+            <option value="pdf">📄 PDF</option>
+            <option value="report">📊 تقرير</option>
+            <option value="manual">📚 دليل فني</option>
+            <option value="form">📋 نموذج</option>
+            <option value="other">📌 أخرى</option>
+          </select>
+        </div>
+        <div>
+          <label>الأولوية</label>
+          <select id="filePriority">
+            <option value="high">🔴 مرجعية عالية</option>
+            <option value="medium" selected>🟡 عادية</option>
+            <option value="low">🟢 أرشيف</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-10">
+        <label>الرابط (اختياري)</label>
+        <input type="url" id="fileLink" placeholder="رابط الملف إن وجد...">
+      </div>
+
+      <div class="flex-end">
+        <button class="btn btn-primary" onclick="addFile()">➕ أضف الملف</button>
+      </div>
+    </div>
+
+    <!-- Sort -->
+    <div style="display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap;">
+      <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="sortFiles('all')">الكل</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="sortFiles('high')">🔴 أولوية عالية</button>
+      <button class="btn btn-ghost" style="font-size:12px;padding:5px 12px;" onclick="sortFiles('pdf')">📄 PDF</button>
+    </div>
+
+    <div id="filesList"></div>
+
+    <!-- Sync card -->
+    <div class="card" style="border-color: rgba(88,166,255,0.3); margin-top:8px;">
+      <div class="card-title" style="margin-bottom:12px;">🔄 مزامنة بين الأجهزة</div>
+      <p style="font-size:13px; color:var(--text2); margin-bottom:12px; line-height:1.6;">
+        لنقل بياناتك لجهاز ثاني: صدّر ملف النسخة الاحتياطية، ثم استورده على الجهاز الثاني.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="exportData()">📤 تصدير بياناتي</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">📥 استيراد من ملف</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+      </div>
+      <div id="syncMsg" style="margin-top:10px; font-size:13px; display:none;"></div>
+    </div>
+  </div>
+
+
+</div>
+
+<!-- Bottom nav (mobile + iPad) -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" data-tab="dashboard">
+      <span class="nav-icon">🏠</span>الرئيسية
+    </button>
+    <button class="nav-btn" data-tab="tasks">
+      <span class="nav-icon">✅</span>مهامي
+    </button>
+    <button class="nav-btn" data-tab="notes">
+      <span class="nav-icon">📝</span>نوتاتي
+    </button>
+    <button class="nav-btn" data-tab="files">
+      <span class="nav-icon">📁</span>ملفاتي
+    </button>
+  </div>
+</div>
+
+<script>
+// ===================== STORAGE =====================
+function safeGet(key) {
+  try { return localStorage.getItem(key); } catch(e) { return null; }
+}
+function safeSet(key, val) {
+  try { localStorage.setItem(key, val); } catch(e) {}
+}
+
+// ===================== STATE =====================
+let state = JSON.parse(safeGet('myAssistant') || '{}');
+if (!state.tasks) state.tasks = [];
+if (!state.notes) state.notes = [];
+if (!state.files) state.files = [];
+if (!state.hobby) state.hobby = '';
+
+function save() {
+  safeSet('myAssistant', JSON.stringify(state));
+}
+
+// ===================== TABS =====================
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  const section = document.getElementById('section-' + tab);
+  if (section) section.classList.add('active');
+
+  document.querySelectorAll('[data-tab="' + tab + '"]').forEach(el => el.classList.add('active'));
+
+  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'tasks') renderTasks();
+  if (tab === 'notes') renderNotes();
+  if (tab === 'files') renderFiles();
+}
+
+// iOS Safari fix: prevent double-fire from touchend + click
+function setupTabs() {
+  let lastTouchTab = null;
+  let lastTouchTime = 0;
+
+  function handleTabEvent(e) {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+
+    const tab = btn.getAttribute('data-tab');
+    const now = Date.now();
+
+    // If touchend just fired for this tab within 500ms, skip the click event
+    if (e.type === 'click' && tab === lastTouchTab && (now - lastTouchTime) < 500) {
+      return;
+    }
+
+    if (e.type === 'touchend') {
+      lastTouchTab = tab;
+      lastTouchTime = now;
+    }
+
+    e.preventDefault();
+    e.stopPropagation();
+    switchTab(tab);
+  }
+
+  // Top tabs
+  const tabsEl = document.getElementById('mainTabs');
+  if (tabsEl) {
+    tabsEl.addEventListener('touchend', handleTabEvent, { passive: false });
+    tabsEl.addEventListener('click', handleTabEvent);
+  }
+
+  // Bottom nav
+  const bottomNav = document.querySelector('.bottom-nav');
+  if (bottomNav) {
+    bottomNav.addEventListener('touchend', handleTabEvent, { passive: false });
+    bottomNav.addEventListener('click', handleTabEvent);
+  }
+}
+
+// ===================== FONT SIZE =====================
+let fontScale = parseInt(safeGet('fontScale') || '100');
+function applyFontSize() {
+  document.documentElement.style.fontSize = (fontScale / 100) * 16 + 'px';
+  document.getElementById('fontSizeLabel').textContent = fontScale + '%';
+  safeSet('fontScale', fontScale);
+}
+function changeFontSize(dir) {
+  fontScale = Math.min(150, Math.max(70, fontScale + dir * 10));
+  applyFontSize();
+}
+
+// ===================== DATE =====================
+function updateDate() {
+  const d = new Date();
+  const days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  document.getElementById('dateBadge').textContent = `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+// ===================== TASKS =====================
+function addTask() {
+  const text = document.getElementById('taskText').value.trim();
+  if (!text) return;
+  const rawDate = document.getElementById('taskDate').value;
+  const taskDate = rawDate ? new Date(rawDate) : new Date();
+  const isoDate = taskDate.toISOString().split('T')[0]; // YYYY-MM-DD
+  state.tasks.unshift({
+    id: Date.now(),
+    text,
+    priority: document.getElementById('taskPriority').value,
+    time: document.getElementById('taskTime').value,
+    cat: document.getElementById('taskCat').value,
+    done: false,
+    isoDate,
+    date: taskDate.toLocaleDateString('ar-SA')
+  });
+  document.getElementById('taskText').value = '';
+  document.getElementById('taskTime').value = '';
+  document.getElementById('taskDate').value = '';
+  save();
+  renderTasks();
+  updateStats();
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; save(); renderTasks(); updateStats(); }
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save(); renderTasks(); updateStats();
+}
+
+let taskFilter = 'all';
+function filterTasks(f) { taskFilter = f; renderTasks(); }
+
+function renderTasks() {
+  let tasks = [...state.tasks];
+  if (taskFilter === 'work') tasks = tasks.filter(t => t.cat === 'work');
+  if (taskFilter === 'high') tasks = tasks.filter(t => t.priority === 'high');
+  if (taskFilter === 'pending') tasks = tasks.filter(t => !t.done);
+
+  const el = document.getElementById('tasksList');
+  if (!tasks.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">✅</div>لا توجد مهام</div>'; return; }
+
+  const pLabels = { high:'عالية', medium:'متوسطة', low:'منخفضة' };
+  const catIcons = { work:'⚡', personal:'👤', health:'🌿', other:'📌' };
+
+  el.innerHTML = tasks.map(t => `
+    <div class="task-item ${t.done?'done':''}">
+      <div class="task-check ${t.done?'checked':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div>
+      <div class="task-text">
+        <div>${catIcons[t.cat]||'📌'} ${t.text}</div>
+        <div class="task-meta">
+          ${t.time ? `🕐 ${t.time} · ` : ''}${t.date}
+          <span class="priority-badge p-${t.priority}" style="margin-right:6px;">${pLabels[t.priority]}</span>
+        </div>
+      </div>
+      <button class="btn-danger" onclick="deleteTask(${t.id})">🗑</button>
+    </div>
+  `).join('');
+}
+
+// ===================== NOTES =====================
+function addNote() {
+  const title = document.getElementById('noteTitle').value.trim();
+  const body = document.getElementById('noteBody').value.trim();
+  if (!title && !body) return;
+  state.notes.unshift({
+    id: Date.now(),
+    title: title || 'ملاحظة',
+    body,
+    tag: document.getElementById('noteTag').value.trim(),
+    priority: document.getElementById('notePriority').value,
+    date: new Date().toLocaleString('ar')
+  });
+  document.getElementById('noteTitle').value = '';
+  document.getElementById('noteBody').value = '';
+  document.getElementById('noteTag').value = '';
+  save(); renderNotes(); updateStats();
+}
+
+function deleteNote(id) {
+  state.notes = state.notes.filter(n => n.id !== id);
+  save(); renderNotes(); updateStats();
+}
+
+function renderNotes() {
+  const searchEl = document.getElementById('noteSearch');
+  const search = searchEl ? searchEl.value.trim() : '';
+  let notes = state.notes.filter(n => {
+    if (!search) return true;
+    return (n.title||'').includes(search) ||
+           (n.body||'').includes(search) ||
+           (n.tag||'').includes(search);
+  });
+  const el = document.getElementById('notesList');
+  if (!el) return;
+  if (!notes.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📝</div>لا توجد نوتات</div>'; return; }
+
+  el.innerHTML = notes.map(n => `
+    <div class="note-item">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div class="note-title">
+          ${n.title}
+          ${n.tag ? `<span class="note-tag">${n.tag}</span>` : ''}
+        </div>
+        <button class="btn-danger" onclick="deleteNote(${n.id})">🗑</button>
+      </div>
+      <div class="note-body">${n.body}</div>
+      <div class="note-date">📅 ${n.date}</div>
+    </div>
+  `).join('');
+}
+
+// ===================== FILES =====================
+function addFile() {
+  const name = document.getElementById('fileName').value.trim();
+  if (!name) return;
+  const link = document.getElementById('fileLink').value.trim();
+  state.files.unshift({
+    id: Date.now(),
+    name,
+    desc: document.getElementById('fileDesc').value.trim(),
+    type: document.getElementById('fileType').value,
+    priority: document.getElementById('filePriority').value,
+    link,
+    date: new Date().toLocaleDateString('ar')
+  });
+  document.getElementById('fileName').value = '';
+  document.getElementById('fileDesc').value = '';
+  document.getElementById('fileLink').value = '';
+  save(); renderFiles(); updateStats();
+}
+
+function deleteFile(id) {
+  state.files = state.files.filter(f => f.id !== id);
+  save(); renderFiles(); updateStats();
+}
+
+let fileFilter = 'all';
+function sortFiles(f) { fileFilter = f; renderFiles(); }
+
+function renderFiles() {
+  let files = [...state.files];
+  if (fileFilter === 'high') files = files.filter(f => f.priority === 'high');
+  if (fileFilter === 'pdf') files = files.filter(f => f.type === 'pdf');
+
+  const el = document.getElementById('filesList');
+  if (!el) return;
+  if (!files.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📁</div>لا توجد ملفات</div>'; return; }
+
+  const typeIcons = { pdf:'📄', report:'📊', manual:'📚', form:'📋', other:'📌' };
+  const pLabels = { high:'مرجعية عالية', medium:'عادية', low:'أرشيف' };
+
+  el.innerHTML = files.map(f => `
+    <div class="file-item">
+      <div class="file-icon">${typeIcons[f.type]||'📌'}</div>
+      <div class="file-info">
+        <div class="file-name">
+          ${f.localData
+            ? `<a href="${f.localData}" download="${f.name}" style="color:var(--blue);text-decoration:none;">${f.name} ↓</a>`
+            : f.link
+              ? `<a href="${f.link}" target="_blank" style="color:var(--blue);text-decoration:none;">${f.name}</a>`
+              : f.name
+          }
+        </div>
+        <div class="file-meta">
+          ${f.desc ? f.desc + ' · ' : ''}
+          <span class="priority-badge p-${f.priority}">${pLabels[f.priority]}</span>
+          · ${f.date}
+        </div>
+      </div>
+      <button class="btn-danger" onclick="deleteFile(${f.id})">🗑</button>
+    </div>
+  `).join('');
+}
+
+// ===================== DASHBOARD =====================
+function quickSaveNote() {
+  const title = document.getElementById('quickNoteTitle').value.trim();
+  const body = document.getElementById('quickNoteText').value.trim();
+  if (!title && !body) return;
+  state.notes.unshift({
+    id: Date.now(),
+    title: title || 'ملاحظة سريعة',
+    body,
+    tag: 'سريع',
+    priority: 'medium',
+    date: new Date().toLocaleString('ar')
+  });
+  document.getElementById('quickNoteTitle').value = '';
+  document.getElementById('quickNoteText').value = '';
+  save(); updateStats();
+  // Flash feedback
+  const btn = event.target;
+  btn.textContent = '✅ تم الحفظ!';
+  setTimeout(() => btn.innerHTML = '💾 حفظ', 1500);
+}
+
+function saveHobby() {
+  const val = document.getElementById('hobbyInput').value.trim();
+  if (!val) return;
+  state.hobby = val;
+  save();
+  renderHobby();
+}
+
+function renderHobby() {
+  if (state.hobby) {
+    document.getElementById('hobbyForm').style.display = 'none';
+    document.getElementById('hobbySaved').style.display = 'block';
+    document.getElementById('hobbySaved').innerHTML = `
+      <div style="font-size:14px; color:var(--green);">🌿 ${state.hobby}</div>
+      <button class="btn btn-ghost" style="font-size:12px; margin-top:8px; padding:5px 12px;" onclick="editHobby()">تعديل</button>
+    `;
+  }
+}
+
+function editHobby() {
+  document.getElementById('hobbyForm').style.display = 'block';
+  document.getElementById('hobbySaved').style.display = 'none';
+  document.getElementById('hobbyInput').value = state.hobby;
+}
+
+function renderDashboard() {
+  // Today's tasks using isoDate for accuracy
+  const todayISO = new Date().toISOString().split('T')[0];
+  const todayTasks = state.tasks.filter(t => (t.isoDate || '') === todayISO || (!t.isoDate && t.date === new Date().toLocaleDateString('ar-SA'))).slice(0, 5);
+  const el = document.getElementById('todayTasksList');
+  if (!todayTasks.length) {
+    el.innerHTML = '<div class="empty" style="padding:16px;cursor:pointer;">لا توجد مهام لليوم — اضغط لإضافة مهمة ←</div>';
+  } else {
+    const catIcons = { work:'⚡', personal:'👤', health:'🌿', other:'📌' };
+    el.innerHTML = todayTasks.map(t => `
+      <div class="task-item ${t.done?'done':''}" style="cursor:pointer;">
+        <div class="task-check ${t.done?'checked':''}">${t.done?'✓':''}</div>
+        <div class="task-text">${catIcons[t.cat]||'📌'} ${t.text}</div>
+      </div>
+    `).join('');
+  }
+
+  // Recent notes
+  const notesEl = document.getElementById('recentNotesList');
+  if (notesEl) {
+    const recent = state.notes.slice(0, 3);
+    if (!recent.length) {
+      notesEl.innerHTML = '<div class="empty" style="padding:12px;cursor:pointer;">لا توجد نوتات — اضغط لإضافة ←</div>';
+    } else {
+      notesEl.innerHTML = recent.map(n => `
+        <div style="padding:10px 12px; background:var(--surface2); border:1px solid var(--border); border-right:3px solid var(--accent); border-radius:8px; margin-bottom:8px; cursor:pointer;">
+          <div style="font-weight:700;font-size:13px;">${n.title}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${n.body.slice(0,60)}${n.body.length>60?'...':''}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  renderHobby();
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('stat-tasks').textContent = state.tasks.filter(t => !t.done).length;
+  document.getElementById('stat-notes').textContent = state.notes.length;
+  document.getElementById('stat-files').textContent = state.files.length;
+}
+
+
+// ===================== FILE UPLOAD =====================
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  const typeMap = { pdf:'pdf', doc:'manual', docx:'manual', xls:'report', xlsx:'report', ppt:'other', pptx:'other' };
+  const detectedType = typeMap[ext] || 'other';
+  const sizeKB = (file.size / 1024).toFixed(0);
+  const sizeLabel = file.size > 1024*1024 ? (file.size/1024/1024).toFixed(1)+' MB' : sizeKB+' KB';
+
+  // Store as base64 if small enough (under 5MB), else store reference only
+  if (file.size <= 5 * 1024 * 1024) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      state.files.unshift({
+        id: Date.now(),
+        name: file.name,
+        desc: 'رُفع من الجهاز · ' + sizeLabel,
+        type: detectedType,
+        priority: 'medium',
+        link: '',
+        localData: e.target.result, // base64
+        size: sizeLabel,
+        date: new Date().toLocaleDateString('ar-SA')
+      });
+      save(); renderFiles(); updateStats();
+      // flash dropzone
+      const dz = document.getElementById('dropZone');
+      dz.style.borderColor = 'var(--green)';
+      dz.innerHTML = `<div style="font-size:24px;">✅</div><div style="font-size:14px;color:var(--green);font-weight:700;">تم رفع: ${file.name}</div>`;
+      setTimeout(() => {
+        dz.style.borderColor = 'var(--border)';
+        dz.innerHTML = `<div style="font-size:28px;margin-bottom:6px;">📂</div><div style="font-size:14px;font-weight:600;color:var(--text);">اضغط لرفع ملف من جهازك</div><div style="font-size:12px;color:var(--text2);margin-top:4px;">PDF, Word, Excel, أو أي ملف</div><input type="file" id="fileUploadInput" style="display:none;" accept="*/*" onchange="handleFileUpload(event)">`;
+      }, 2000);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // Too large for localStorage, store reference only
+    state.files.unshift({
+      id: Date.now(),
+      name: file.name,
+      desc: 'مرجع فقط (الملف كبير) · ' + sizeLabel,
+      type: detectedType,
+      priority: 'medium',
+      link: '',
+      size: sizeLabel,
+      date: new Date().toLocaleDateString('ar-SA')
+    });
+    save(); renderFiles(); updateStats();
+    alert('الملف أكبر من 5MB — تم حفظ المرجع بدون المحتوى.');
+  }
+  event.target.value = '';
+}
+
+
+function exportData() {
+  try {
+    const dataStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = url;
+    a.download = `مساعدي_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showSyncMsg('✅ تم التصدير! افتح الملف على الجهاز الثاني واضغط استيراد.', 'green');
+  } catch(err) {
+    showSyncMsg('❌ خطأ: ' + err.message, 'red');
+  }
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.tasks && !imported.notes && !imported.files) throw new Error('ملف غير صحيح');
+      const existIds = new Set(state.tasks.map(t => t.id));
+      (imported.tasks||[]).forEach(t => { if (!existIds.has(t.id)) state.tasks.push(t); });
+      const existNIds = new Set(state.notes.map(n => n.id));
+      (imported.notes||[]).forEach(n => { if (!existNIds.has(n.id)) state.notes.push(n); });
+      const existFIds = new Set(state.files.map(f => f.id));
+      (imported.files||[]).forEach(f => { if (!existFIds.has(f.id)) state.files.push(f); });
+      if (imported.hobby && !state.hobby) state.hobby = imported.hobby;
+      save(); renderFiles(); renderTasks(); renderNotes(); updateStats(); renderDashboard();
+      showSyncMsg('✅ تمت المزامنة بنجاح!', 'green');
+    } catch(err) {
+      showSyncMsg('❌ خطأ في الملف: ' + err.message, 'red');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function showSyncMsg(msg, color) {
+  const el = document.getElementById('syncMsg');
+  if (!el) return;
+  el.style.display = 'block';
+  el.style.color = color === 'green' ? 'var(--green)' : 'var(--red)';
+  el.textContent = msg;
+  setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+
+
+// ===================== INIT =====================
+applyFontSize();
+updateDate();
+setupTabs();
+renderDashboard();
+renderTasks();
+renderNotes();
+renderFiles();
+</script>
+</body>
+</html>
